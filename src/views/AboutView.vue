@@ -17,6 +17,7 @@
       <li>Vue Router para navegação</li>
       <li>vite-plugin-pwa para suporte a PWA</li>
       <li>Workbox para gerenciamento de cache</li>
+      <li>Cerebelo do gustavo</li>
     </ul>
   </div>
 
