@@ -25,7 +25,25 @@ function onSwMessage(event) {
   }
 }
 
+function carregarTema() {
+  const temaSalvo = localStorage.getItem('darkMode')
+
+  if (temaSalvo === 'true') {
+    document.body.classList.add('dark-mode')
+  }
+}
+
+function alternarTema() {
+  document.body.classList.toggle('dark-mode')
+
+  const ativado = document.body.classList.contains('dark-mode')
+
+  localStorage.setItem('darkMode', ativado)
+}
+
 onMounted(async () => {
+  carregarTema()
+
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener('message', onSwMessage)
   }
