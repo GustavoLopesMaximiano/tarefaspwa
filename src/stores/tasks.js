@@ -13,6 +13,7 @@ export const useTasksStore = defineStore('tasks', () => {
   async function fetchTasks() {
     loading.value = true
     error.value = null
+
     try {
       const response = await tasksApi.getAll()
       tasks.value = response.data
@@ -26,9 +27,11 @@ export const useTasksStore = defineStore('tasks', () => {
 
   async function addTask(payload) {
     const titleText = typeof payload === 'string' ? payload : payload?.title
+
     if (!titleText?.trim()) return
 
     error.value = null
+
     try {
       const response = await tasksApi.create(payload)
       tasks.value.push(response.data)
@@ -40,12 +43,21 @@ export const useTasksStore = defineStore('tasks', () => {
 
   async function toggleTask(id) {
     const task = tasks.value.find((t) => t.id === id)
+
     if (!task) return
+
     error.value = null
+
     try {
-      const response = await tasksApi.update(id, { done: !task.done })
+      const response = await tasksApi.update(id, {
+        done: !task.done,
+      })
+
       const index = tasks.value.findIndex((t) => t.id === id)
-      if (index !== -1) tasks.value[index] = response.data
+
+      if (index !== -1) {
+        tasks.value[index] = response.data
+      }
     } catch (err) {
       error.value = 'Erro ao atualizar tarefa.'
       console.error(err)
@@ -54,8 +66,10 @@ export const useTasksStore = defineStore('tasks', () => {
 
   async function removeTask(id) {
     error.value = null
+
     try {
       await tasksApi.remove(id)
+
       tasks.value = tasks.value.filter((t) => t.id !== id)
     } catch (err) {
       error.value = 'Erro ao remover tarefa.'
@@ -63,16 +77,61 @@ export const useTasksStore = defineStore('tasks', () => {
     }
   }
 
-  async function updateTask(id, { title, imgAttachmentKey } = {}) {
+  async function updateTask(id, payload = {}) {
+    const {
+      title,
+      imgAttachmentKey,
+      latitude,
+      longitude,
+      geolocation_accuracy,
+      geolocation_timestamp,
+      location_label,
+    } = payload
+
     if (title !== undefined && !title.trim()) return
+
     error.value = null
-    const payload = {}
-    if (title !== undefined) payload.title = title.trim()
-    if (imgAttachmentKey != null) payload.img_attachment_key = imgAttachmentKey
+
+    const updatePayload = {}
+
+    if (title !== undefined) {
+      updatePayload.title = title.trim()
+    }
+
+    if (imgAttachmentKey != null) {
+      updatePayload.img_attachment_key = imgAttachmentKey
+    }
+
+    if (latitude != null) {
+      updatePayload.latitude = latitude
+    }
+
+    if (longitude != null) {
+      updatePayload.longitude = longitude
+    }
+
+    if (geolocation_accuracy != null) {
+      updatePayload.geolocation_accuracy = geolocation_accuracy
+    }
+
+    if (geolocation_timestamp != null) {
+      updatePayload.geolocation_timestamp = geolocation_timestamp
+    }
+
+    if (location_label != null) {
+      updatePayload.location_label = location_label
+    }
+
     try {
-      const response = await tasksApi.update(id, payload)
+      console.log('PAYLOAD ENVIADO NO UPDATE:', updatePayload)
+
+      const response = await tasksApi.update(id, updatePayload)
+
       const index = tasks.value.findIndex((t) => t.id === id)
-      if (index !== -1) tasks.value[index] = response.data
+
+      if (index !== -1) {
+        tasks.value[index] = response.data
+      }
     } catch (err) {
       error.value = 'Erro ao editar tarefa.'
       console.error(err)

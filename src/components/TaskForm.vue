@@ -1,3 +1,4 @@
+
 <template>
   <form class="task-form" @submit.prevent="handleSubmit">
     <div class="task-row">
@@ -7,9 +8,15 @@
         placeholder="Nova tarefa..."
         class="task-input"
       />
-      <button type="submit" class="task-button" :disabled="uploading || loadingLocation">
+
+      <button
+        type="submit"
+        class="task-button"
+        :disabled="uploading || loadingLocation"
+      >
         {{ editingTask ? 'Alterar' : 'Adicionar' }}
       </button>
+
       <button
         v-if="editingTask"
         type="button"
@@ -28,16 +35,22 @@
         class="image-preview"
         alt="Imagem da tarefa"
       />
+
       <label class="image-label" :class="{ disabled: uploading }">
-        <span v-if="uploading" class="upload-status">Enviando...</span>
+        <span v-if="uploading" class="upload-status">
+          Enviando...
+        </span>
+
         <span v-else>
-          {{ previewUrl || editingTask?.img_url
-            ? 'Trocar imagem'
-            : isMobileDevice
-              ? 'Fotografar'
-              : 'Adicionar imagem'
+          {{
+            previewUrl || editingTask?.img_url
+              ? 'Trocar imagem'
+              : isMobileDevice
+                ? 'Fotografar'
+                : 'Adicionar imagem'
           }}
         </span>
+
         <input
           type="file"
           accept="image/jpeg,image/png"
@@ -62,7 +75,13 @@
           :disabled="loadingLocation"
           @click="handleObterLocalizacao"
         >
-          {{ loadingLocation ? 'Obtendo localização...' : (location ? 'Atualizar Localização' : 'Adicionar Localização') }}
+          {{
+            loadingLocation
+              ? 'Obtendo localização...'
+              : location
+                ? 'Atualizar Localização'
+                : 'Adicionar Localização'
+          }}
         </button>
 
         <button
@@ -83,8 +102,11 @@
         <p v-if="location.label" class="location-label-text">
           📍 <strong>Endereço:</strong> {{ location.label }}
         </p>
+
         <p class="location-coords-text">
-          <strong>Coordenadas:</strong> {{ Number(location.latitude).toFixed(5) }}, {{ Number(location.longitude).toFixed(5) }}
+          <strong>Coordenadas:</strong>
+          {{ Number(location.latitude).toFixed(5) }},
+          {{ Number(location.longitude).toFixed(5) }}
         </p>
 
         <TaskLocationMap :location="location" />
@@ -95,6 +117,7 @@
 
 <script setup>
 import { ref, watch, onBeforeUnmount } from 'vue'
+
 import tasksApi from '../api/tasksApi.js'
 import geocodingApi from '../api/geocodingApi.js'
 import { useGeolocation } from '../composables/useGeolocation.js'
@@ -115,7 +138,9 @@ const previewUrl = ref(null)
 const imgAttachmentKey = ref(null)
 const uploading = ref(false)
 
-const isMobileDevice = ref(!window.matchMedia('(pointer: fine)').matches)
+const isMobileDevice = ref(
+  !window.matchMedia('(pointer: fine)').matches
+)
 
 const {
   location,
@@ -131,7 +156,11 @@ watch(
   () => props.editingTask,
   (task) => {
     newTask.value = task ? task.title : ''
-    if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
+
+    if (previewUrl.value) {
+      URL.revokeObjectURL(previewUrl.value)
+    }
+
     previewUrl.value = null
     imgAttachmentKey.value = null
 
@@ -146,6 +175,10 @@ watch(
 
 async function handleObterLocalizacao() {
   const captured = await requestCurrentLocation()
+
+  // TESTE: mostra a nova localização no console
+  console.log('NOVA LOCALIZAÇÃO:', captured)
+
   if (!captured) return
 
   try {
@@ -153,9 +186,16 @@ async function handleObterLocalizacao() {
       captured.latitude,
       captured.longitude,
     )
+
+    // TESTE: mostra o endereço retornado pelo Nominatim
+    console.log('NOVO ENDEREÇO:', address)
+
     setLocationLabel(address?.label)
-  } catch {
-    locationError.value = 'Localização obtida, mas não foi possível identificar a rua.'
+  } catch (error) {
+    console.error('Erro no geocoding:', error)
+
+    locationError.value =
+      'Localização obtida, mas não foi possível identificar a rua.'
   }
 }
 
@@ -165,9 +205,12 @@ function handleRemoverLocalizacao() {
 
 async function handleImageChange(event) {
   const file = event.target.files[0]
+
   if (!file) return
 
-  if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
+  if (previewUrl.value) {
+    URL.revokeObjectURL(previewUrl.value)
+  }
 
   previewUrl.value = URL.createObjectURL(file)
   uploading.value = true
@@ -177,7 +220,11 @@ async function handleImageChange(event) {
     imgAttachmentKey.value = response.data.attachment_key
   } catch (err) {
     console.error('Erro ao fazer upload da imagem', err)
-    if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
+
+    if (previewUrl.value) {
+      URL.revokeObjectURL(previewUrl.value)
+    }
+
     previewUrl.value = null
     imgAttachmentKey.value = null
   } finally {
@@ -194,6 +241,8 @@ function handleSubmit() {
     ...buildLocationPayload(location.value),
   }
 
+  console.log('PAYLOAD DA TAREFA:', payload)
+
   if (props.editingTask) {
     emit('update', props.editingTask.id, payload)
   } else {
@@ -201,23 +250,36 @@ function handleSubmit() {
   }
 
   newTask.value = ''
-  if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
+
+  if (previewUrl.value) {
+    URL.revokeObjectURL(previewUrl.value)
+  }
+
   previewUrl.value = null
   imgAttachmentKey.value = null
+
   clearLocation()
 }
 
 function handleCancel() {
   newTask.value = ''
-  if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
+
+  if (previewUrl.value) {
+    URL.revokeObjectURL(previewUrl.value)
+  }
+
   previewUrl.value = null
   imgAttachmentKey.value = null
+
   clearLocation()
+
   emit('cancel')
 }
 
 onBeforeUnmount(() => {
-  if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
+  if (previewUrl.value) {
+    URL.revokeObjectURL(previewUrl.value)
+  }
 })
 </script>
 
