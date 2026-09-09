@@ -1,39 +1,66 @@
 <template>
-  <div ref="mapElement" class="task-location-map" aria-label="Mapa da localização" />
+  <div
+    ref="mapElement"
+    class="task-location-map"
+    aria-label="Mapa da localização"
+  ></div>
 </template>
 
 <script setup>
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+
 import markerIcon from 'leaflet/dist/images/marker-icon.png'
 import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png'
 import markerShadow from 'leaflet/dist/images/marker-shadow.png'
 
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: markerIcon2x,
+const defaultIcon = L.icon({
   iconUrl: markerIcon,
+  iconRetinaUrl: markerIcon2x,
   shadowUrl: markerShadow,
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+  popupAnchor: [1, -34],
+  shadowSize: [41, 41],
 })
 
+L.Marker.prototype.options.icon = defaultIcon
+
 const props = defineProps({
-  location: { type: Object, required: true },
+  location: {
+    type: Object,
+    required: true,
+  },
 })
 
 const mapElement = ref(null)
+
 let map
 let marker
 let accuracyCircle
 
 function renderLocation() {
   if (!map || !props.location) return
-  const point = [props.location.latitude, props.location.longitude]
+
+  const point = [
+    props.location.latitude,
+    props.location.longitude,
+  ]
+
   map.setView(point, 17)
 
   marker?.remove()
   accuracyCircle?.remove()
+
   marker = L.marker(point).addTo(map)
-  if (props.location.label) marker.bindPopup(props.location.label).openPopup()
+
+  if (props.location.label) {
+    marker
+      .bindPopup(props.location.label)
+      .openPopup()
+  }
 
   if (props.location.accuracy > 0) {
     accuracyCircle = L.circle(point, {
@@ -43,20 +70,33 @@ function renderLocation() {
       fillOpacity: 0.15,
     }).addTo(map)
   }
+
   nextTick(() => map.invalidateSize())
 }
 
 onMounted(() => {
   map = L.map(mapElement.value).setView([0, 0], 2)
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-  }).addTo(map)
+
+  L.tileLayer(
+    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    {
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    }
+  ).addTo(map)
+
   renderLocation()
 })
 
-watch(() => props.location, renderLocation, { deep: true })
-onBeforeUnmount(() => map?.remove())
+watch(
+  () => props.location,
+  renderLocation,
+  { deep: true }
+)
+
+onBeforeUnmount(() => {
+  map?.remove()
+})
 </script>
 
 <style scoped>
