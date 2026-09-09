@@ -102,23 +102,24 @@ export const useTasksStore = defineStore('tasks', () => {
       updatePayload.img_attachment_key = imgAttachmentKey
     }
 
-    if (latitude != null) {
+
+    if (latitude !== undefined) {
       updatePayload.latitude = latitude
     }
 
-    if (longitude != null) {
+    if (longitude !== undefined) {
       updatePayload.longitude = longitude
     }
 
-    if (geolocation_accuracy != null) {
+    if (geolocation_accuracy !== undefined) {
       updatePayload.geolocation_accuracy = geolocation_accuracy
     }
 
-    if (geolocation_timestamp != null) {
+    if (geolocation_timestamp !== undefined) {
       updatePayload.geolocation_timestamp = geolocation_timestamp
     }
 
-    if (location_label != null) {
+    if (location_label !== undefined) {
       updatePayload.location_label = location_label
     }
 
